@@ -109,8 +109,7 @@ public class WikiSelectScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovering,
-                                   float partialTick) {
+        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovering) {
             guiGraphics.text(client.font, Component.translatable(this.wiki.getTranslationKey()),
                              getContentX() + 14, getContentY() + 2, 0xFFFFFFFF);
         }

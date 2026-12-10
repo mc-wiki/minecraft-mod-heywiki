@@ -16,7 +16,7 @@ plugins {
 val minecraftVersion: String = libs.versions.minecraft.get()
 
 group = "wiki.minecraft.heywiki"
-version = "1.9.1+$minecraftVersion"
+version = "1.9.2+$minecraftVersion"
 
 java {
     toolchain {
@@ -122,8 +122,8 @@ minecraft {
     }
 }
 
-val minecraftConstraint = "[26.3,26.4)"
-val minecraftConstraintFabric = "~26.3"
+val minecraftConstraint = "[26.4,26.5)"
+val minecraftConstraintFabric = "~26.4"
 val supportedMinecraftVersions = manifests.minecraftReleasesMatching(minecraftConstraint)
 
 tasks.withType<Jar>().configureEach {

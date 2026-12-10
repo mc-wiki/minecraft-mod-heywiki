@@ -6,7 +6,7 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import wiki.minecraft.heywiki.HeyWikiClient;
 import wiki.minecraft.heywiki.wiki.WikiIndividual;
 
@@ -14,11 +14,11 @@ import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class NSPageCombinedSuggestionProvider implements SuggestionProvider<SharedSuggestionProvider> {
+public class NSPageCombinedSuggestionProvider implements SuggestionProvider<SuggestionContext> {
     private static final HeyWikiClient MOD = HeyWikiClient.getInstance();
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> context,
+    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionContext> context,
                                                          SuggestionsBuilder builder) {
         builder.restart();
         String remaining = builder.getRemaining();

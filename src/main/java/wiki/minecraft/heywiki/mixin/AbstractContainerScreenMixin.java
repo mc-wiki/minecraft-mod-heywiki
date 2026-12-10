@@ -3,13 +3,13 @@ package wiki.minecraft.heywiki.mixin;
 import com.google.common.collect.Ordering;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -32,8 +32,8 @@ import static wiki.minecraft.heywiki.wiki.WikiPage.NO_FAMILY_MESSAGE;
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin extends ScreenMixin implements AbstractContainerScreenInterface {
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
+    protected abstract SlotWidget getHoveredSlot();
+
     @Shadow
     protected int leftPos;
     @Shadow
@@ -50,9 +50,9 @@ public abstract class AbstractContainerScreenMixin extends ScreenMixin implement
     private boolean heywiki$hasStatusEffect = false;
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo cir) {
-        this.heywiki$mouseX = mouseX;
-        this.heywiki$mouseY = mouseY;
+    public void render(GuiGraphicsExtractor graphics, CallbackInfo cir) {
+        this.heywiki$mouseX = graphics.mouseX();
+        this.heywiki$mouseY = graphics.mouseY();
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"))
@@ -64,7 +64,8 @@ public abstract class AbstractContainerScreenMixin extends ScreenMixin implement
     }
 
     @Unique private boolean heywiki$tryFocusedSlot() {
-        Slot slot = this.hoveredSlot;
+        SlotWidget hoveredSlot = this.getHoveredSlot();
+        Slot slot = hoveredSlot == null ? null : hoveredSlot.slot();
         ItemStack stack = null;
         if (slot != null && slot.hasItem()) {
             stack = slot.getItem();

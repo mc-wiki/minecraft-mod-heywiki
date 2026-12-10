@@ -5,7 +5,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import wiki.minecraft.heywiki.command.suggestion.NamespaceSuggestionProvider;
 import wiki.minecraft.heywiki.wiki.WikiPage;
@@ -20,8 +20,8 @@ public class ImFeelingLuckyCommand {
             Component.translatable("commands.imfeelinglucky.not_supported"));
 
     @SuppressWarnings("UnusedReturnValue")
-    public static LiteralCommandNode<SharedSuggestionProvider> register(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher) {
+    public static LiteralCommandNode<SuggestionContext> register(
+            CommandDispatcher<SuggestionContext> dispatcher) {
         return dispatcher.register(
                 literal("imfeelinglucky")
                         .executes(ctx -> openRandomPage("minecraft"))

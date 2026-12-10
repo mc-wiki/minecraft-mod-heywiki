@@ -4,9 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -16,7 +18,6 @@ import wiki.minecraft.heywiki.entrypoint.ChatWikiLinks;
 import wiki.minecraft.heywiki.entrypoint.HeyWikiDebugEntry;
 import wiki.minecraft.heywiki.entrypoint.Raycast;
 import wiki.minecraft.heywiki.gui.screen.WikiSearchScreen;
-import wiki.minecraft.heywiki.mixin.DebugScreenEntriesMixin;
 import wiki.minecraft.heywiki.platform.HeyWikiPlatform;
 import wiki.minecraft.heywiki.resource.WikiFamilyManager;
 import wiki.minecraft.heywiki.resource.WikiTranslationManager;
@@ -65,7 +66,7 @@ public class HeyWikiClient {
 
         platform.onChatReceived(ChatWikiLinks::onClientChatReceived);
 
-        DebugScreenEntriesMixin.invokeRegister(HeyWikiClient.id("url"), new HeyWikiDebugEntry());
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, id("url"), new HeyWikiDebugEntry());
 
         platform.onItemTooltip((stack, lines) -> {
             if (!config().itemTooltip()) return;
@@ -93,7 +94,7 @@ public class HeyWikiClient {
         platform.registerAssetReloadListener(id("translation"), this.translationManager);
     }
 
-    private static void registerCommands(CommandDispatcher<SharedSuggestionProvider> dispatcher,
+    private static void registerCommands(CommandDispatcher<SuggestionContext> dispatcher,
                                          CommandBuildContext buildContext) {
         ImFeelingLuckyCommand.register(dispatcher);
         WhatBiomeCommand.register(dispatcher);

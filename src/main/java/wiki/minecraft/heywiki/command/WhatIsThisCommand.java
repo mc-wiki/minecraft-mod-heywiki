@@ -4,7 +4,7 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import wiki.minecraft.heywiki.entrypoint.Raycast;
 import wiki.minecraft.heywiki.target.Target;
@@ -18,8 +18,8 @@ public class WhatIsThisCommand {
             Component.translatable("gui.heywiki.too_far"));
 
     @SuppressWarnings("UnusedReturnValue")
-    public static LiteralCommandNode<SharedSuggestionProvider> register(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher) {
+    public static LiteralCommandNode<SuggestionContext> register(
+            CommandDispatcher<SuggestionContext> dispatcher) {
         return dispatcher.register(literal("whatisthis").executes(ctx -> {
             Target target = Raycast.raycast();
             if (target == null) throw NO_TARGET.create();

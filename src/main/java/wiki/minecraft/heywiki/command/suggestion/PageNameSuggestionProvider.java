@@ -7,7 +7,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.logging.LogUtils;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import wiki.minecraft.heywiki.util.CachedDebouncer;
@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 
 import static wiki.minecraft.heywiki.util.HttpUtil.encodeUrl;
 
-public class PageNameSuggestionProvider implements SuggestionProvider<SharedSuggestionProvider> {
+public class PageNameSuggestionProvider implements SuggestionProvider<SuggestionContext> {
     private static final long TIMEOUT = 400;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new Gson();
@@ -41,7 +41,7 @@ public class PageNameSuggestionProvider implements SuggestionProvider<SharedSugg
     }
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> context,
+    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionContext> context,
                                                          SuggestionsBuilder builder) {
         return CompletableFuture.supplyAsync(() -> {
             if (builder.getRemaining().isEmpty()) {

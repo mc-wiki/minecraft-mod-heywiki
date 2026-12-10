@@ -3,7 +3,7 @@ package wiki.minecraft.heywiki.command;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import wiki.minecraft.heywiki.HeyWikiClient;
 import wiki.minecraft.heywiki.command.suggestion.CommandNameSuggestionProvider;
 import wiki.minecraft.heywiki.wiki.WikiPage;
@@ -17,8 +17,8 @@ public class WhatCommandCommand {
     private static final HeyWikiClient MOD = HeyWikiClient.getInstance();
 
     @SuppressWarnings("UnusedReturnValue")
-    public static LiteralCommandNode<SharedSuggestionProvider> register(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher) {
+    public static LiteralCommandNode<SuggestionContext> register(
+            CommandDispatcher<SuggestionContext> dispatcher) {
         return dispatcher.register(
                 literal("whatcommand")
                         .then(argument("command", string())

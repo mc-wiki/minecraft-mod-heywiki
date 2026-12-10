@@ -7,13 +7,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 import wiki.minecraft.heywiki.HeyWikiClient;
-import wiki.minecraft.heywiki.mixin.LocalPlayerMixin;
+import wiki.minecraft.heywiki.util.ClientRaycast;
 import wiki.minecraft.heywiki.target.Target;
 import wiki.minecraft.heywiki.wiki.WikiPage;
-
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 import static wiki.minecraft.heywiki.HeyWikiClient.openWikiKey;
 import static wiki.minecraft.heywiki.wiki.WikiPage.NO_FAMILY_MESSAGE;
@@ -72,7 +68,7 @@ public class Raycast {
         double maxReach = MOD.config().raycastReach();
         double blockReach = Math.max(CLIENT.player.blockInteractionRange(), maxReach);
         double entityReach = Math.max(CLIENT.player.entityInteractionRange(), maxReach);
-        HitResult hit = ((LocalPlayerMixin) CLIENT.player).invokePick(
+        HitResult hit = ClientRaycast.pick(
                 CLIENT.getCameraEntity(),
                 blockReach, entityReach,
                 1f);
@@ -92,19 +88,5 @@ public class Raycast {
                 return null;
             }
         }
-    }
-
-    public static void onDebugTextRight(List<String> texts) {
-        var target = Raycast.raycast();
-        if (target == null) {
-            texts.add("heywiki: null");
-            return;
-        }
-        var page = WikiPage.fromTarget(target);
-        if (page == null) {
-            texts.add("heywiki: null");
-            return;
-        }
-        texts.add("heywiki: " + URLDecoder.decode(page.getUri().toString(), StandardCharsets.UTF_8));
     }
 }

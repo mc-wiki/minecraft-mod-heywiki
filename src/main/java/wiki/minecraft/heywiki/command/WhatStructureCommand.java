@@ -7,7 +7,7 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
@@ -34,8 +34,8 @@ public class WhatStructureCommand {
     private static final Minecraft CLIENT = Minecraft.getInstance();
 
     @SuppressWarnings("UnusedReturnValue")
-    public static LiteralCommandNode<SharedSuggestionProvider> register(
-            CommandDispatcher<SharedSuggestionProvider> dispatcher) {
+    public static LiteralCommandNode<SuggestionContext> register(
+            CommandDispatcher<SuggestionContext> dispatcher) {
         return dispatcher.register(literal("whatstructure").executes(ctx -> {
             if (CLIENT.player == null || CLIENT.level == null) return -1;
 

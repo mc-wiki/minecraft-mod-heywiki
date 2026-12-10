@@ -10,7 +10,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,7 +38,7 @@ public class FabricHeyWikiPlatform implements HeyWikiPlatform {
 
     @Override
     public void registerClientCommand(
-            BiConsumer<CommandDispatcher<SharedSuggestionProvider>, CommandBuildContext> consumer) {
+            BiConsumer<CommandDispatcher<SuggestionContext>, CommandBuildContext> consumer) {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             consumer.accept((CommandDispatcher) dispatcher, registryAccess);
         });

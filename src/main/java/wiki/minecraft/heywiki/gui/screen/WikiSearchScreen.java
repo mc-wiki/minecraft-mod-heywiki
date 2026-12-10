@@ -12,7 +12,8 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -254,7 +255,7 @@ public class WikiSearchScreen extends Screen {
                 () -> {
                     MessageDigest md;
                     try {
-                        md = MessageDigest.getInstance("SHA-1");
+                        md = MessageDigest.getInstance("SHA-256");
                     } catch (NoSuchAlgorithmException e) {
                         throw new RuntimeException(e);
                     }
@@ -264,7 +265,6 @@ public class WikiSearchScreen extends Screen {
 
                     assert this.minecraft != null;
 
-                    this.screenExecutor.execute(() -> this.textures.add(textureId));
                     byte[] imageArray = HttpUtil.loadAndCacheFile(imageUrl).join();
 
                     this.screenExecutor.execute(() -> {
@@ -288,8 +288,10 @@ public class WikiSearchScreen extends Screen {
                             // noinspection ConstantValue
                             if (nativeImage == null)
                                 throw new RuntimeException("Texture is null!");
-                            DynamicTexture texture = new DynamicTexture(textureId::toString, nativeImage);
-                            this.minecraft.getTextureManager().register(textureId, texture);
+                            var texture = TextureResources.from2dImage(textureId::toString, nativeImage);
+                            this.minecraft.getTextureManager()
+                                         .registerProvider(textureId, new ExternalTextureProvider(texture));
+                            this.textures.add(textureId);
                             this.repositionElements();
                         } catch (IOException e) {
                             LOGGER.error("Failed to load image", e);
@@ -303,6 +305,10 @@ public class WikiSearchScreen extends Screen {
     protected void repositionElements() {
         this.layout.arrangeElements();
         FrameLayout.centerInRectangle(this.layout, this.getRectangle());
+    }
+
+    public boolean isTextureLoaded(Identifier id) {
+        return this.textures.contains(id);
     }
 
     public void updateSelectedSuggestion(SearchProvider.Suggestion suggestion) {

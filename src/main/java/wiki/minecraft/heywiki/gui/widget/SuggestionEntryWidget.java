@@ -2,11 +2,9 @@ package wiki.minecraft.heywiki.gui.widget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -50,13 +48,12 @@ public class SuggestionEntryWidget extends ObjectSelectionList.Entry<SuggestionE
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean isHovering,
-                               float partialTick) {
+    public void extractContent(GuiGraphicsExtractor guiGraphics, boolean hovered) {
         int iconSize = 20;
 
         var icon = this.getIconTexture();
         if (icon != null) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.getIconTexture(),
+            guiGraphics.blit(GuiPipeline.TEXTURED, icon,
                              getContentX() + 2, getContentY(), 0.0F, 0.0F,
                              iconSize, iconSize, iconSize, iconSize,
                              ARGB.white(1.0F));
@@ -91,15 +88,14 @@ public class SuggestionEntryWidget extends ObjectSelectionList.Entry<SuggestionE
         return this.suggestion.imageUrl().map((imageUrl) -> {
             MessageDigest md;
             try {
-                md = MessageDigest.getInstance("SHA-1");
+                md = MessageDigest.getInstance("SHA-256");
             } catch (NoSuchAlgorithmException e) {
                 throw new RuntimeException(e);
             }
             String hash = Hex.encodeHexString(md.digest(imageUrl.getBytes(StandardCharsets.UTF_8)));
             var identifier = id(hash);
 
-            AbstractTexture texture = client.getTextureManager().getTexture(identifier);
-            return texture instanceof DynamicTexture ? identifier : null;
+            return this.list.parent.isTextureLoaded(identifier) ? identifier : null;
         }).orElse(null);
     }
 }

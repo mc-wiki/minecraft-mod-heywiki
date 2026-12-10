@@ -5,14 +5,14 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import wiki.minecraft.heywiki.HeyWikiClient;
 
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
-public class NamespaceSuggestionProvider implements SuggestionProvider<SharedSuggestionProvider> {
+public class NamespaceSuggestionProvider implements SuggestionProvider<SuggestionContext> {
     private static final HeyWikiClient MOD = HeyWikiClient.getInstance();
     private static final Minecraft CLIENT = Minecraft.getInstance();
     private final boolean colon;
@@ -26,14 +26,14 @@ public class NamespaceSuggestionProvider implements SuggestionProvider<SharedSug
     }
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> context,
+    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionContext> context,
                                                          SuggestionsBuilder builder) {
         Set<String> namespaces = CLIENT.getResourceManager().getNamespaces();
         Set<String> availableNamespaces = MOD.familyManager().getAvailableNamespaces();
 
         Stream<String> intersect = namespaces.stream().filter(availableNamespaces::contains);
 
-        if (this.colon) return SharedSuggestionProvider.suggest(intersect.map(ns -> ns + ":"), builder);
-        return SharedSuggestionProvider.suggest(intersect, builder);
+        if (this.colon) return SuggestionContext.suggest(intersect.map(ns -> ns + ":"), builder);
+        return SuggestionContext.suggest(intersect, builder);
     }
 }

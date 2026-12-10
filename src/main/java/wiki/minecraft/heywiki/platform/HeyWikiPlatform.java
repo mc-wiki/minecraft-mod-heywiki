@@ -7,7 +7,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -25,11 +25,11 @@ public interface HeyWikiPlatform {
         return HeyWikiPlatformImplHolder.impl;
     }
 
-    static LiteralArgumentBuilder<SharedSuggestionProvider> literal(String name) {
+    static LiteralArgumentBuilder<SuggestionContext> literal(String name) {
         return LiteralArgumentBuilder.literal(name);
     }
 
-    static <T> RequiredArgumentBuilder<SharedSuggestionProvider, T> argument(String name, ArgumentType<T> type) {
+    static <T> RequiredArgumentBuilder<SuggestionContext, T> argument(String name, ArgumentType<T> type) {
         return RequiredArgumentBuilder.argument(name, type);
     }
 
@@ -37,7 +37,7 @@ public interface HeyWikiPlatform {
 
     void registerKeyMapping(KeyMapping keyMapping);
 
-    void registerClientCommand(BiConsumer<CommandDispatcher<SharedSuggestionProvider>, CommandBuildContext> consumer);
+    void registerClientCommand(BiConsumer<CommandDispatcher<SuggestionContext>, CommandBuildContext> consumer);
 
     void onChatReceived(BiFunction<ChatType.Bound, Component, Component> function);
 

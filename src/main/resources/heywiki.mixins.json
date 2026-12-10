@@ -8,16 +8,17 @@
   },
   "client": [
     "AbstractContainerScreenMixin",
+    "AbstractRecipeBookScreenMixin",
     "ClientLanguageFactory",
-    "DebugScreenEntriesMixin",
-    "LocalPlayerMixin",
+    "CommandBoxAccessor",
     "MerchantScreenMixin",
     "PauseScreenMixin",
-    "RecipeBookPageMixin",
-    "RecipeBookWidgetMixin",
+    "RecipeBookComponentAccessor",
+    "RecipeBookPageAccessor",
     "ScreenMixin",
     "SplashManagerMixin",
     "StatusEffectsDisplayMixin",
+    "TradeOfferButtonAccessor",
     "integration.jei.FocusInputHandlerMixin"
   ]
 }

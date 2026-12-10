@@ -15,7 +15,8 @@ import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -148,10 +149,10 @@ public class ConfirmWikiPageScreen extends Screen {
                 InputStream is = new ByteArrayInputStream(os.toByteArray());
 
                 this.textureId = id(String.valueOf(this.link.hashCode()));
-                DynamicTexture texture = new DynamicTexture(() -> this.textureId.toString(),
-                                                            NativeImage.read(is));
+                var texture = TextureResources.from2dImage(() -> this.textureId.toString(),
+                                                           NativeImage.read(is));
 
-                textureManager.register(this.textureId, texture);
+                textureManager.registerProvider(this.textureId, new ExternalTextureProvider(texture));
             } catch (Exception e) {
                 LOGGER.error("Failed to load image", e);
             }

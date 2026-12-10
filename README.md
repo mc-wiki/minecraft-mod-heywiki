@@ -267,7 +267,10 @@ The following table shows which versions are supported:
 
 | Git branch   | Minecraft version    | Supported?        | Is LTS? | Modloader        |
 |--------------|----------------------|-------------------|---------|------------------|
-| `master`     | 21.1 - 21.1.2        | Active (Latest)   | ?       | Fabric, Neoforge |
+| `master`     | 26.4                 | Active (Latest)   | ?       | Fabric, Neoforge |
+| `mc/26.3`    | 26.3                 | EOL               | No      | Fabric, Neoforge |
+| `mc/26.2`    | 26.2                 | EOL               | No      | Fabric, Neoforge |
+| `mc/26.1`    | 26.1 - 21.1.2        | Maintenance (LTS) | Yes     | Fabric, Neoforge |
 | `mc/1.21.11` | 1.21.9 - 1.21.11     | Maintenance (LTS) | Yes     | Fabric, Neoforge |
 | `mc/1.21.8`  | 1.21.6 - 1.21.8      | EOL               | No      | Fabric, Neoforge |
 | `mc/1.21.5`  | 1.21.5               | EOL               | No      | Fabric, Neoforge |

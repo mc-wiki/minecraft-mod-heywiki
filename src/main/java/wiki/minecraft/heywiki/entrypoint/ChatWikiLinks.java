@@ -25,7 +25,7 @@ public class ChatWikiLinks {
     public static Component onClientChatReceived(ChatType.Bound ignoredBound, Component message) {
         MutableComponent text = Component.empty();
 
-        message.visit((style, string) -> {
+        message.visitUnbounded((style, string) -> {
             // noinspection RegExpRedundantEscape
             Pattern wikiLinkPattern = Pattern.compile("\\[\\[(.*?)\\]\\]");
             Matcher matcher = wikiLinkPattern.matcher(string);

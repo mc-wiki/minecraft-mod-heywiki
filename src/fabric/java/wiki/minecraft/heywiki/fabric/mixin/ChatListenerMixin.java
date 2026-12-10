@@ -19,7 +19,6 @@
 
 package wiki.minecraft.heywiki.fabric.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.ChatType;
@@ -33,40 +32,21 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wiki.minecraft.heywiki.fabric.platform.FabricHeyWikiPlatform;
 
-import java.util.Objects;
-
 @Mixin(ChatListener.class)
 public class ChatListenerMixin {
     @Unique
-    ChatType.Bound boundChatType;
-    @Unique
-    private ThreadLocal<Component> cancelNextChat = new ThreadLocal<>();
+    private ChatType.Bound boundChatType;
 
     @Inject(method = "handlePlayerChatMessage",
             at = @At(value = "INVOKE", target = "Ljava/time/Instant;now()Ljava/time/Instant;"))
-    private void handlePlayerChatMessage(PlayerChatMessage playerChatMessage, GameProfile gameProfile,
-                                         ChatType.Bound bound, CallbackInfo ci) {
+    private void captureBoundChatType(PlayerChatMessage playerChatMessage, GameProfile gameProfile,
+                                      ChatType.Bound bound, CallbackInfo ci) {
         this.boundChatType = bound;
     }
 
     @ModifyVariable(method = "handlePlayerChatMessage", at = @At(value = "INVOKE",
                                                                  target = "Lnet/minecraft/network/chat/PlayerChatMessage;signature()Lnet/minecraft/network/chat/MessageSignature;"))
     private Component modifyMessage(Component value) {
-        cancelNextChat.remove();
-
         return FabricHeyWikiPlatform.chatReceivedHandler.apply(boundChatType, value);
-    }
-
-    @Inject(method = "handlePlayerChatMessage", at = @At(value = "INVOKE",
-                                                         target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleMessage(Lnet/minecraft/network/chat/MessageSignature;Ljava/util/function/BooleanSupplier;)V"),
-            cancellable = true)
-    private void handleChatPre(PlayerChatMessage playerChatMessage, GameProfile gameProfile, ChatType.Bound bound,
-                               CallbackInfo ci,
-                               @Local(name = "decoratedMessage") Component component) {
-        if (Objects.equals(cancelNextChat.get(), component)) {
-            ci.cancel();
-        }
-
-        cancelNextChat.remove();
     }
 }
