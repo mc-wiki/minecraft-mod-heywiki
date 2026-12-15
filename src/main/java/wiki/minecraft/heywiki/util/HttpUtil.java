@@ -14,7 +14,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -26,6 +25,15 @@ import java.util.concurrent.CompletableFuture;
  */
 public class HttpUtil {
     private final static Logger LOGGER = LogUtils.getLogger();
+    private static final Path CACHE_DIRECTORY = createCacheDirectory();
+
+    private static Path createCacheDirectory() {
+        try {
+            return Files.createTempDirectory("heywiki");
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     /**
      * Sends a GET request to the given URI and returns the response body as a string.
@@ -100,28 +108,21 @@ public class HttpUtil {
             }
 
             String hash = Hex.encodeHexString(md.digest(url.getBytes(StandardCharsets.UTF_8)));
-            String tempDir = System.getProperty("java.io.tmpdir");
-
-            Path path = FileSystems.getDefault().getPath(tempDir, "/heywiki/", hash);
+            var path = CACHE_DIRECTORY.resolve(hash);
             if (Files.exists(path)) {
                 try {
                     return Files.readAllBytes(path);
                 } catch (IOException e) {
                     LOGGER.error("Failed to fetch file", e);
                 }
-            } else {
-                try {
-                    byte[] fileData = request(URI.create(url), HttpResponse.BodyHandlers.ofByteArray());
+            }
 
-                    Path parentDir = path.getParent();
-                    if (!Files.exists(parentDir)) {
-                        Files.createDirectories(parentDir);
-                    }
-                    Files.write(path, fileData);
-                    return fileData;
-                } catch (Exception e) {
-                    LOGGER.error("Failed to fetch image", e);
-                }
+            try {
+                byte[] fileData = request(URI.create(url), HttpResponse.BodyHandlers.ofByteArray());
+                Files.write(path, fileData);
+                return fileData;
+            } catch (Exception e) {
+                LOGGER.error("Failed to fetch image", e);
             }
 
             return null;

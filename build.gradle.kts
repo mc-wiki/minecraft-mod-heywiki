@@ -16,7 +16,7 @@ plugins {
 val minecraftVersion: String = libs.versions.minecraft.get()
 
 group = "wiki.minecraft.heywiki"
-version = "1.9.2+$minecraftVersion"
+version = "1.9.3+$minecraftVersion"
 
 java {
     toolchain {
@@ -67,7 +67,10 @@ dependencies {
     fabricLoader(libs.fabric.loader)
     neoforgeImplementation(libs.neoforge)
 
-    commonImplementation(libs.cloth.config)
+    commonImplementation(libs.cloth.config) {
+        // prevent Fabric Loader leaking onto the NeoForge runtime classpath
+        exclude(group = "net.fabricmc", module = "fabric-loader")
+    }
 //    compileOnlyApi("me.shedaniel:RoughlyEnoughItems-api:${rootProject.property("rei_version")}")
 //    compileOnly("me.shedaniel:RoughlyEnoughItems-runtime-fabric:${rootProject.property("rei_version")}")
 //    compileOnly("dev.emi:emi-xplat-intermediary:${rootProject.property("emi_version")}")

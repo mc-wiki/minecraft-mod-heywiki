@@ -8,9 +8,12 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -42,6 +45,11 @@ public class FabricHeyWikiPlatform implements HeyWikiPlatform {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             consumer.accept((CommandDispatcher) dispatcher, registryAccess);
         });
+    }
+
+    @Override
+    public void registerDebugScreenEntry(Identifier id, DebugScreenEntry entry) {
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, id, entry);
     }
 
     @Override public void onChatReceived(BiFunction<ChatType.Bound, Component, Component> function) {

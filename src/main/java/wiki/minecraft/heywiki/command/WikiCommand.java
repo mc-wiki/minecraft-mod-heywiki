@@ -21,7 +21,7 @@ public class WikiCommand {
         return dispatcher.register(
                 literal("wiki")
                         .then(argument("page", greedyString())
-                                      .suggests(new NSPageCombinedSuggestionProvider())
+                                      .suggests(NSPageCombinedSuggestionProvider.suggestion())
                                       .executes(ctx -> {
                                           String page = getString(ctx, "page");
                                           String[] pageSplit = page.split(":");

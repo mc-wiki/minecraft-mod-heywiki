@@ -2,6 +2,8 @@ package wiki.minecraft.heywiki.neoforge.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.suggestions.SuggestionContext;
@@ -16,6 +18,7 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import wiki.minecraft.heywiki.platform.HeyWikiPlatform;
 
 import java.nio.file.Path;
@@ -44,6 +47,12 @@ public record NeoforgeHeyWikiPlatform(IEventBus modEventBus) implements HeyWikiP
         NeoForge.EVENT_BUS.<RegisterClientCommandsEvent>addListener(e -> {
             consumer.accept((CommandDispatcher) e.getDispatcher(), e.getBuildContext());
         });
+    }
+
+    @Override
+    public void registerDebugScreenEntry(Identifier id, DebugScreenEntry entry) {
+        modEventBus.addListener((RegisterEvent event) ->
+                event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, id, () -> entry));
     }
 
     @Override public void onChatReceived(BiFunction<ChatType.Bound, Component, Component> function) {

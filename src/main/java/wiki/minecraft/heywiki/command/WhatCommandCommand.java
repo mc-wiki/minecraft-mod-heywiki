@@ -22,7 +22,7 @@ public class WhatCommandCommand {
         return dispatcher.register(
                 literal("whatcommand")
                         .then(argument("command", string())
-                                      .suggests(new CommandNameSuggestionProvider())
+                                      .suggests(CommandNameSuggestionProvider.suggestion())
                                       .executes(ctx -> {
                                           // Unfortunately, I don't think we can check where the command comes from
                                           new WikiPage("/" + getString(ctx, "command"),

@@ -26,7 +26,7 @@ public class ImFeelingLuckyCommand {
                 literal("imfeelinglucky")
                         .executes(ctx -> openRandomPage("minecraft"))
                         .then(argument("namespace", string())
-                                      .suggests(new NamespaceSuggestionProvider(false))
+                                      .suggests(NamespaceSuggestionProvider.suggestionWithoutColon())
                                       .executes(ctx -> openRandomPage(getString(ctx, "namespace")))));
     }
 

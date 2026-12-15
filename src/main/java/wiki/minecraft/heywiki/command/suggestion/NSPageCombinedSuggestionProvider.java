@@ -6,6 +6,7 @@ import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import wiki.minecraft.heywiki.HeyWikiClient;
 import wiki.minecraft.heywiki.wiki.WikiIndividual;
@@ -14,24 +15,40 @@ import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class NSPageCombinedSuggestionProvider implements SuggestionProvider<SuggestionContext> {
+public class NSPageCombinedSuggestionProvider implements SerializableCustomSuggestion {
+    public static final NSPageCombinedSuggestionProvider INSTANCE = new NSPageCombinedSuggestionProvider();
+    public static final SerializableCustomSuggestion.Type<NSPageCombinedSuggestionProvider> TYPE =
+            SerializableCustomSuggestion.singletonType(INSTANCE);
+
     private static final HeyWikiClient MOD = HeyWikiClient.getInstance();
 
+    private NSPageCombinedSuggestionProvider() {
+    }
+
+    public static SuggestionProvider<SuggestionContext> suggestion() {
+        return INSTANCE.toBrigadier();
+    }
+
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionContext> context,
-                                                         SuggestionsBuilder builder) {
+    public SerializableCustomSuggestion.Type<NSPageCombinedSuggestionProvider> type() {
+        return TYPE;
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context,
+                                                   SuggestionsBuilder builder) {
         builder.restart();
         String remaining = builder.getRemaining();
         WikiIndividual wiki = MOD.familyManager().activeWikis().get("minecraft");
-        if (wiki == null) return new NamespaceSuggestionProvider().getSuggestions(context, builder);
+        if (wiki == null) return NamespaceSuggestionProvider.INSTANCE.generate(context, builder);
         String apiUrl = wiki.mwApiUrl().orElse(null);
-        if (apiUrl == null) return new NamespaceSuggestionProvider().getSuggestions(context, builder);
+        if (apiUrl == null) return NamespaceSuggestionProvider.INSTANCE.generate(context, builder);
 
         if (!remaining.contains(":")) {
             return new PageNameSuggestionProvider(() -> URI.create(apiUrl))
-                    .getSuggestions(context, builder)
+                    .generate(context, builder)
                     .thenApplyAsync(suggestions -> {
-                        List<Suggestion> list = new NamespaceSuggestionProvider().getSuggestions(context, builder)
+                        List<Suggestion> list = NamespaceSuggestionProvider.INSTANCE.generate(context, builder)
                                                                                  .join().getList();
                         list.addAll(suggestions.getList());
                         return new Suggestions(StringRange.at(builder.getStart()), list);
@@ -43,9 +60,9 @@ public class NSPageCombinedSuggestionProvider implements SuggestionProvider<Sugg
             SuggestionsBuilder fakeBuilder = new SuggestionsBuilder(builder.getInput(),
                                                                     builder.getStart() + split[0].length() + 1);
             return new PageNameSuggestionProvider(() -> URI.create(apiUrl))
-                    .getSuggestions(context, fakeBuilder);
+                    .generate(context, fakeBuilder);
         }
 
-        return new NamespaceSuggestionProvider().getSuggestions(context, builder);
+        return NamespaceSuggestionProvider.INSTANCE.generate(context, builder);
     }
 }

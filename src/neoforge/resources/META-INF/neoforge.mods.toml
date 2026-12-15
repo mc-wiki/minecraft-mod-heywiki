@@ -12,7 +12,7 @@ authors = "Minecraft Wiki"
 description = '''
 Press H to open the Minecraft Wiki page of the block/item/entity you're aiming at.
 '''
-logoFile = "../icon.png"
+iconFile = "../icon.png"
 
 [[mixins]]
 config = "heywiki.mixins.json"

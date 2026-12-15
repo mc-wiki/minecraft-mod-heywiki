@@ -7,6 +7,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.CommandNode;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.suggestions.SerializableCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import wiki.minecraft.heywiki.mixin.CommandBoxAccessor;
 
@@ -14,12 +15,28 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-public class CommandNameSuggestionProvider implements SuggestionProvider<SuggestionContext> {
+public class CommandNameSuggestionProvider implements SerializableCustomSuggestion {
+    public static final CommandNameSuggestionProvider INSTANCE = new CommandNameSuggestionProvider();
+    public static final SerializableCustomSuggestion.Type<CommandNameSuggestionProvider> TYPE =
+            SerializableCustomSuggestion.singletonType(INSTANCE);
+
     private static final Minecraft CLIENT = Minecraft.getInstance();
 
+    private CommandNameSuggestionProvider() {
+    }
+
+    public static SuggestionProvider<SuggestionContext> suggestion() {
+        return INSTANCE.toBrigadier();
+    }
+
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<SuggestionContext> context,
-                                                         SuggestionsBuilder builder) {
+    public SerializableCustomSuggestion.Type<CommandNameSuggestionProvider> type() {
+        return TYPE;
+    }
+
+    @Override
+    public CompletableFuture<Suggestions> generate(CommandContext<? extends SuggestionContext> context,
+                                                   SuggestionsBuilder builder) {
         var connection = CLIENT.getConnection();
         if (connection == null) return CompletableFuture.completedFuture(builder.build());
 

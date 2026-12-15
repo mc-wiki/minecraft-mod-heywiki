@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.suggestions.SuggestionContext;
@@ -38,6 +39,8 @@ public interface HeyWikiPlatform {
     void registerKeyMapping(KeyMapping keyMapping);
 
     void registerClientCommand(BiConsumer<CommandDispatcher<SuggestionContext>, CommandBuildContext> consumer);
+
+    void registerDebugScreenEntry(Identifier id, DebugScreenEntry entry);
 
     void onChatReceived(BiFunction<ChatType.Bound, Component, Component> function);
 

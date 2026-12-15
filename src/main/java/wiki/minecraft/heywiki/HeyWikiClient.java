@@ -4,11 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.suggestions.SuggestionContext;
-import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -66,7 +64,7 @@ public class HeyWikiClient {
 
         platform.onChatReceived(ChatWikiLinks::onClientChatReceived);
 
-        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, id("url"), new HeyWikiDebugEntry());
+        platform.registerDebugScreenEntry(id("url"), new HeyWikiDebugEntry());
 
         platform.onItemTooltip((stack, lines) -> {
             if (!config().itemTooltip()) return;
