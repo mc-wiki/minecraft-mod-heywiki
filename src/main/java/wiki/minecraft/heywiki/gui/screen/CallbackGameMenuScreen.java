@@ -20,17 +20,29 @@ public class CallbackGameMenuScreen extends PauseScreen {
         boolean integratedServer =
                 client.hasSingleplayerServer() && !Objects.requireNonNull(client.getSingleplayerServer())
                                                           .isPublished();
+        Runnable restoreParent = () -> {
+            if (parent != null && client.player != null && client.player.isDeadOrDying()) {
+                client.gui.setScreen(null);
+            } else {
+                client.gui.setScreen(parent);
+            }
+        };
         if (integratedServer) {
-            client.gui.setScreen(new CallbackGameMenuScreen(showMenu, () -> client.gui.setScreen(parent)));
+            client.gui.setScreen(new CallbackGameMenuScreen(showMenu, () -> {
+                client.getSoundManager().resume();
+                restoreParent.run();
+            }));
             client.getSoundManager().pauseAllExcept(SoundSource.MUSIC, SoundSource.UI);
         } else {
-            client.gui.setScreen(new CallbackGameMenuScreen(true, () -> client.gui.setScreen(parent)));
+            client.gui.setScreen(new CallbackGameMenuScreen(true, restoreParent));
         }
     }
 
     @Override
     public void onClose() {
-        super.onClose();
         this.callback.run();
+        if (this.minecraft != null && this.minecraft.gui.screen() == this) {
+            super.onClose();
+        }
     }
 }
